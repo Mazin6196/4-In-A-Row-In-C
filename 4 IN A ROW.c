@@ -1,38 +1,30 @@
 #include <windows.h>
 #include <tchar.h>
-
-#define R 6 
-#define C 7 
-#define GRID_SIZE 70 
-#define WINDOW_EXTRA_HEIGHT 80 
+#define R 6
+#define C 7
+#define GRID_SIZE 70
+#define WINDOW_EXTRA_HEIGHT 80
 #define BUTTON_ID_BASE 100
-
-// Global Game State
-char board[R][C]; 
-char current_player = 'X'; 
-int move_count = 0; // Added to track total moves for Draw detection
-
-// Logic Functions
+char board[R][C];
+char current_player = 'X';
+int move_count = 0;
 void initialize_board() {
-    for (int r = 0; r < R; r++) 
-        for (int c = 0; c < C; c++) 
+    for (int r = 0; r < R; r++)
+        for (int c = 0; c < C; c++)
             board[r][c] = ' ';
     current_player = 'X';
-    move_count = 0; // Reset counter
+    move_count = 0;
 }
-
 int drop(int c, char p) {
     for (int r = R - 1; r >= 0; r--) {
         if (board[r][c] == ' ') {
             board[r][c] = p;
-            move_count++; // Increment every time a piece is successfully placed
-            return r; 
+            move_count++;
+            return r;
         }
     }
-    return -1; 
+    return -1;
 }
-
-// (check_win function remains the same as your original)
 int check_win(int r, int c, char p) {
     int count, dr, dc;
     count = 0;
@@ -63,13 +55,12 @@ int check_win(int r, int c, char p) {
     }
     return 0;
 }
-
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     switch (msg) {
         case WM_CREATE:
             initialize_board();
             for (int i = 0; i < C; i++) {
-                CreateWindow(_T("BUTTON"), _T("V"), WS_CHILD | WS_VISIBLE, 
+                CreateWindow(_T("BUTTON"), _T("V"), WS_CHILD | WS_VISIBLE,
                              i * GRID_SIZE + 15, 10, 40, 30, hwnd, (HMENU)(BUTTON_ID_BASE + i), NULL, NULL);
             }
             break;
@@ -78,19 +69,17 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             if (col >= 0 && col < C) {
                 int row = drop(col, current_player);
                 if (row != -1) {
-                    InvalidateRect(hwnd, NULL, TRUE); // Update board visual first
-                    
+                    InvalidateRect(hwnd, NULL, TRUE);
                     if (check_win(row, col, current_player)) {
                         MessageBox(hwnd, current_player == 'X' ? _T("Red Wins!") : _T("Blue Wins!"), _T("Game Over"), MB_OK);
                         initialize_board();
                         InvalidateRect(hwnd, NULL, TRUE);
-                    } 
-                    // New Draw Detection Logic
-                    else if (move_count == R * C) { 
+                    }
+                    else if (move_count == R * C) {
                         MessageBox(hwnd, _T("It's a Draw!"), _T("Game Over"), MB_OK);
                         initialize_board();
                         InvalidateRect(hwnd, NULL, TRUE);
-                    } 
+                    }
                     else {
                         current_player = (current_player == 'X') ? 'O' : 'X';
                     }
@@ -124,7 +113,6 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     }
     return 0;
 }
-
 int WINAPI WinMain(HINSTANCE hI, HINSTANCE hP, LPSTR lp, int nS) {
     WNDCLASSEX wc = {sizeof(WNDCLASSEX), CS_HREDRAW|CS_VREDRAW, WndProc, 0, 0, hI, NULL, LoadCursor(NULL, IDC_ARROW), (HBRUSH)(COLOR_WINDOW+1), NULL, _T("C4"), NULL};
     RegisterClassEx(&wc);
